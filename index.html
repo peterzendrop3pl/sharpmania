@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Sharpmania">
-<meta name="build" content="20261205070027">
+<meta name="build" content="20261205103046">
 <title>Sharpmania</title>
 <script>
 /* Home-screen apps cache this page hard. On every open, look at the newest published copy and reload if its build stamp differs. */
 (function () {
-  var B = "20261205070027";
+  var B = "20261205103046";
   try {
     fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.text(); })
@@ -347,7 +347,7 @@ html, body { background: #080c14 !important; color-scheme: dark; }
     <aside class="cb-side" aria-label="Games">
       <div class="cb-side-top">
         <div class="cb-side-lab">Market</div>
-        <div class="cb-chips" role="group" aria-label="Market"><button class="cb-fchip" type="button" data-k="mkt" data-v="picks" aria-pressed="true">Picks</button><button class="cb-fchip" type="button" data-k="mkt" data-v="all" aria-pressed="false">All games</button><button class="cb-fchip" type="button" data-k="mkt" data-v="sp" aria-pressed="false">Spread</button><button class="cb-fchip" type="button" data-k="mkt" data-v="tot" aria-pressed="false">Total</button><button class="cb-fchip" type="button" data-k="mkt" data-v="ml" aria-pressed="false">Money line</button></div>
+        <div class="cb-chips" role="group" aria-label="Market"><button class="cb-fchip" type="button" data-k="mkt" data-v="picks" aria-pressed="true">Picks</button><button class="cb-fchip" type="button" data-k="mkt" data-v="all" aria-pressed="false">All games</button><button class="cb-fchip" type="button" data-k="mkt" data-v="flip" aria-pressed="false">Flipped</button><button class="cb-fchip" type="button" data-k="mkt" data-v="sp" aria-pressed="false">Spread</button><button class="cb-fchip" type="button" data-k="mkt" data-v="tot" aria-pressed="false">Total</button><button class="cb-fchip" type="button" data-k="mkt" data-v="ml" aria-pressed="false">Money line</button></div>
         <div class="cb-chips" role="group" aria-label="Sort and filter"><button class="cb-fchip" type="button" data-k="sort" data-v="grade" aria-pressed="true">Best first</button><button class="cb-fchip" type="button" data-k="sort" data-v="time" aria-pressed="false">By time</button><button class="cb-fchip" type="button" data-k="sharp" aria-pressed="false">Sharp picks only</button></div>
         <div class="cb-note"><b>Picks</b> lists today's games from the three tracked rules in one list. <b>Both</b> and <b>KP</b> (KenPom tier) spread picks are the picks; <b>Track</b> means tracking only (the Underdog tier, the Under rule and Public Totals: graded and in the record, but no edge so far). A game that hits more than one rule says so. <b>All games</b> and the market chips are the older research view, with the 1 to 9 grade.</div>
       </div>
@@ -775,14 +775,14 @@ html, body { background: #080c14 !important; color-scheme: dark; }
   const picksRank = (r) => (isPick(r) ? SP_PICK[r.rs_tier] : 2) * 10 - nRules(r);
   const visible = () => rowsOf('games').map((r) => {
     const all = picksOf(r);
-    const picks = ui.mkt === 'all' || ui.mkt === 'picks' || ui.mkt === 'rule' || ui.mkt === 'cons' ? all : all.filter((p) => p.m === ui.mkt);
+    const picks = ui.mkt === 'all' || ui.mkt === 'flip' || ui.mkt === 'picks' || ui.mkt === 'rule' || ui.mkt === 'cons' ? all : all.filter((p) => p.m === ui.mkt);
     return { r, all, picks };
-  }).filter((x) => ui.mkt === 'picks' ? (nRules(x.r) > 0 || x.r.cs_skip) : ui.mkt === 'cons' ? (x.r.cs_pick || x.r.cs_skip) : (ui.mkt !== 'rule' || x.r.rs_pick || x.r.rt_pick))
-    .filter((x) => ui.mkt === 'picks' || ui.mkt === 'rule' || ui.mkt === 'cons' || !ui.sharp || x.picks.length)
-    .sort((a, b) => (ui.mkt === 'picks' ? (ui.sort === 'grade' ? picksRank(a.r) - picksRank(b.r) : 0) : ui.mkt === 'cons' ? (ui.sort === 'grade' ? consRank(a.r) - consRank(b.r) : 0) : ui.mkt === 'rule' ? (ui.sort === 'grade' ? ruleRank(a.r) - ruleRank(b.r) : 0) : (ui.sort === 'grade' ? ((b.picks[0] ? b.picks[0].grade : -1) - (a.picks[0] ? a.picks[0].grade : -1)) : 0)) || a.r.tip_sort - b.r.tip_sort || a.r.game.localeCompare(b.r.game));
+  }).filter((x) => ui.mkt === 'flip' ? !!x.r.flipped : ui.mkt === 'picks' ? (nRules(x.r) > 0 || x.r.cs_skip) : ui.mkt === 'cons' ? (x.r.cs_pick || x.r.cs_skip) : (ui.mkt !== 'rule' || x.r.rs_pick || x.r.rt_pick))
+    .filter((x) => ui.mkt === 'picks' || ui.mkt === 'flip' || ui.mkt === 'rule' || ui.mkt === 'cons' || !ui.sharp || x.picks.length)
+    .sort((a, b) => (ui.mkt === 'flip' ? 0 : ui.mkt === 'picks' ? (ui.sort === 'grade' ? picksRank(a.r) - picksRank(b.r) : 0) : ui.mkt === 'cons' ? (ui.sort === 'grade' ? consRank(a.r) - consRank(b.r) : 0) : ui.mkt === 'rule' ? (ui.sort === 'grade' ? ruleRank(a.r) - ruleRank(b.r) : 0) : (ui.sort === 'grade' ? ((b.picks[0] ? b.picks[0].grade : -1) - (a.picks[0] ? a.picks[0].grade : -1)) : 0)) || a.r.tip_sort - b.r.tip_sort || a.r.game.localeCompare(b.r.game));
   dash.draw('list', (el) => {
     const items = visible();
-    if (!items.length) { el.replaceChildren(mk('p', 'cb-empty-card', ui.sharp ? 'No sharp picks here right now. Turn off "Sharp picks only" to see every game.' : (ui.mkt === 'picks' ? 'No picks on this slate yet. Lines and splits fill in through the day.' : ui.mkt === 'rule' ? 'No new-rule picks on this slate.' : ui.mkt === 'cons' ? 'No Public Totals picks on this slate.' : 'No games.'))); return; }
+    if (!items.length) { el.replaceChildren(mk('p', 'cb-empty-card', ui.sharp ? 'No sharp picks here right now. Turn off "Sharp picks only" to see every game.' : (ui.mkt === 'picks' ? 'No picks on this slate yet. Lines and splits fill in through the day.' : ui.mkt === 'rule' ? 'No new-rule picks on this slate.' : ui.mkt === 'cons' ? 'No Public Totals picks on this slate.' : ui.mkt === 'flip' ? 'No favorite has flipped on this slate. A flip is a game where the team that was the underdog at the open is now the favorite.' : 'No games.'))); return; }
     if (!ui.sel || !items.some((x) => x.r.game_id === ui.sel)) ui.sel = items[0].r.game_id;
     const day = (rowsOf('games')[0] || {}).day_label || '';
     const head = mk('div', 'cb-listhead'); head.append(mk('span', '', day.replace(/, \d{4}$/, '')), mk('span', '', items.length + (items.length === 1 ? ' game' : ' games')));
@@ -801,6 +801,11 @@ html, body { background: #080c14 !important; color-scheme: dark; }
         for (const [t, strong] of lines) main.append(mk('div', 'cb-item-sub ' + (strong ? 'cb-newrule' : 'cb-track'), strong ? t : t + ' (tracking only)'));
         if (nRules(r) > 1) main.append(mk('div', 'cb-item-sub', 'Hits ' + nRules(r) + ' rules'));
       }
+      if (ui.mkt === 'flip') {
+        const sgn = (n) => (n > 0 ? '+' : '') + n;
+        main.append(mk('div', 'cb-item-sub cb-newrule', r.sp_side + ' went from ' + sgn(r.sp_line_open) + ' (underdog) to ' + sgn(r.sp_line_now) + ' (favorite)'));
+        main.append(mk('div', 'cb-item-sub', 'KenPom: ' + r.sp_kp_text + (r.kp_pick === r.sp_side ? ' (agrees with the new favorite)' : ' (picks the team that is now the underdog)')));
+      }
       if (ui.mkt !== 'rule' && ui.mkt !== 'cons' && ui.mkt !== 'picks') main.append(mk('div', 'cb-item-sub', top ? top.name + ' · ' + sideOf(r, top.p) + (picks.length > 1 ? ' (+' + (picks.length - 1) + ' more)' : '') : 'No sharp pick'));
       if (r.cs_skip && ui.mkt === 'cons') main.append(mk('div', 'cb-item-sub', 'Skipped: ' + r.cs_text + ' · ' + r.cs_tickets + '% of tickets · Pinnacle moved away'));
       if (r.cs_pick && ui.mkt !== 'rule' && ui.mkt !== 'picks') main.append(mk('div', 'cb-item-sub cb-newrule', 'Public Totals: ' + r.cs_text + ' · ' + r.cs_tickets + '% of tickets' + (ui.mkt === 'cons' && r.cs_kp_total != null ? ' · KenPom total ' + r.cs_kp_total : '')));
@@ -810,6 +815,7 @@ html, body { background: #080c14 !important; color-scheme: dark; }
       const g = top ? top.grade : null;
       if (ui.mkt === 'picks') b.append(mk('span', 'cb-time', r.tip_et), main, mk('span', 'cb-gr ' + (isPick(r) ? 'strong' : 'track'), isPick(r) ? RULE_SHORT[r.rs_tier] : 'Track'));
       else if (ui.mkt === 'cons') b.append(mk('span', 'cb-time', r.tip_et), main, mk('span', 'cb-gr ' + (r.cs_tier === '80+' && !r.cs_skip ? 'strong' : ''), r.cs_skip ? 'Skip' : (r.cs_tier || '–')));
+      else if (ui.mkt === 'flip') b.append(mk('span', 'cb-time', r.tip_et), main, mk('span', 'cb-gr ' + (r.kp_pick === r.sp_side ? '' : 'strong'), r.kp_pick === r.sp_side ? 'KP agrees' : 'KP dog'));
       else if (ui.mkt === 'rule') b.append(mk('span', 'cb-time', r.tip_et), main, mk('span', 'cb-gr ' + (r.rs_pick && r.rs_tier === 'Both' ? 'strong' : ''), r.rs_pick ? (RULE_SHORT[r.rs_tier] || r.rs_tier) : 'U'));
       else b.append(mk('span', 'cb-time', r.tip_et), main, mk('span', 'cb-gr ' + (g ? tone(g) : ''), g ? String(g) : '–'));
       b.addEventListener('click', () => { ui.sel = r.game_id; dash.setLink('game-' + r.game_id); dash.draw('list'); dash.draw('detail'); if (window.innerWidth <= 860) q('.cb-main').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
