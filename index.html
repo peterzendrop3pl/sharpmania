@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Sharpmania">
-<meta name="build" content="20261212102628">
+<meta name="build" content="20261212104347">
 <title>Sharpmania</title>
 <script>
 /* Home-screen apps cache this page hard. On every open, look at the newest published copy and reload if its build stamp differs. */
 (function () {
-  var B = "20261212102628";
+  var B = "20261212104347";
   try {
     fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.text(); })
@@ -260,7 +260,11 @@ window.addEventListener('load', () => {
 .cb-kpm td.cb-lg { color: var(--color-fg-muted); }
 .cb-rg-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .cb-rg-sel { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 4px 8px; font: inherit; }
-.cb-rg { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-lg); }
+.cb-rg > div { min-width: 0; }
+.cb-rg .cb-mini { font-size: 11px; width: 100%; }
+.cb-rg .cb-mini th, .cb-rg .cb-mini td { padding: 3px 5px; }
+.cb-rg .cb-mini td.cb-rg-n { white-space: nowrap; }
+.cb-rg { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: var(--cds-gap-lg); }
 @media (max-width: 760px) { .cb-rg { grid-template-columns: 1fr; } }
 .cb-rg .cb-mini td:nth-child(2) { white-space: normal; text-align: left; font-weight: 400; }
 .cb-rg .cb-mini th:nth-child(2) { text-align: left; }
@@ -973,17 +977,15 @@ html, body { background: #080c14 !important; color-scheme: dark; }
       if (!list.length) { box.append(mk('div', 'cb-note', 'No games played yet this season.')); return box; }
       const n = list.length; if (!all) list = list.slice(0, 5);
       const wrap = mk('div', 'cb-scroll-x'), t = mk('table', 'cb-mini');
-      const th = mk('tr'); ['Date', 'Opponent', 'Result', 'Spread', 'Covered?', 'Total', 'O/U'].forEach((x) => th.append(mk('th', '', x)));
+      const th = mk('tr'); ['Date', 'Opponent', 'Score', 'Spread', 'Total'].forEach((x) => th.append(mk('th', '', x)));
       const thead = mk('thead'); thead.append(th); t.append(thead);
       const tb = mk('tbody');
       let aw = 0, al = 0, ov = 0, un = 0;
       list.forEach(([d, opp, res, sc, sp, ats, tot, ou]) => {
         const tr = mk('tr'); tr.append(mk('td', '', d), mk('td', '', opp));
         const td = mk('td', ''); td.append(mk('span', res === 'W' ? 'cb-res-w' : 'cb-res-l', res), document.createTextNode(' ' + sc)); tr.append(td);
-        tr.append(mk('td', '', sp || '–'));
-        const ac = mk('td', ''); if (ats) ac.append(mk('span', ats === 'W' ? 'cb-res-w' : ats === 'L' ? 'cb-res-l' : '', ats === 'W' ? 'Covered' : ats === 'L' ? 'Lost' : 'Push')); else ac.textContent = '–'; tr.append(ac);
-        tr.append(mk('td', '', tot || '–'));
-        const oc = mk('td', ''); if (ou) { const pts = String(sc).split('-').reduce((a2, x) => a2 + (+x || 0), 0); oc.textContent = (ou === 'O' ? 'Over' : ou === 'U' ? 'Under' : 'Push') + ' (' + pts + ')'; } else oc.textContent = '–'; tr.append(oc);
+        const ac = mk('td', 'cb-rg-n'); if (sp) { ac.append(document.createTextNode(sp + ' '), mk('span', ats === 'W' ? 'cb-res-w' : ats === 'L' ? 'cb-res-l' : '', ats === 'W' ? '✓' : ats === 'L' ? '✗' : 'P')); } else ac.textContent = '–'; tr.append(ac);
+        const oc = mk('td', 'cb-rg-n'); if (tot) { oc.append(document.createTextNode(tot + ' '), mk('b', '', ou === 'O' ? 'O' : ou === 'U' ? 'U' : 'P')); } else oc.textContent = '–'; tr.append(oc);
         if (ats === 'W') aw++; else if (ats === 'L') al++;
         if (ou === 'O') ov++; else if (ou === 'U') un++;
         tb.append(tr);
@@ -994,7 +996,7 @@ html, body { background: #080c14 !important; color-scheme: dark; }
     };
     const draw = () => { grid.textContent = ''; const all = sel.value === 'all'; grid.append(one(r.away, r.rg_a, r.rg_a_rec, all), one(r.home, r.rg_h, r.rg_h_rec, all)); };
     sel.addEventListener('change', draw); draw();
-    c.append(grid, mk('div', 'cb-note', 'Finished games before this one, newest first (ESPN). "vs" is a home or neutral-site game and "@" is a road game. The score is that team first. Spread is from that team\'s side (minus = favorite) and Covered? is against that spread; the lines are ESPN\'s listed DraftKings numbers for the finished game, and a dash means ESPN has no line for it. Early in the season the opponents vary a lot.'));
+    c.append(grid, mk('div', 'cb-note', 'Finished games before this one, newest first (ESPN). "vs" is a home or neutral-site game and "@" is a road game. The score is that team first. Spread is from that team\'s side (minus = favorite): ✓ covered it, ✗ did not, P push. Total: O went over, U went under. The lines are ESPN\'s listed DraftKings numbers for the finished game, and a dash means ESPN has no line for it. Early in the season the opponents vary a lot.'));
     return c;
   };
   const num = (v, dp, unit) => (v == null || v === '' ? '–' : Number(v).toFixed(dp) + (unit || ''));
