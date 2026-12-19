@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Sharpmania">
-<meta name="build" content="20261219084058">
+<meta name="build" content="20261219093250">
 <title>Sharpmania</title>
 <script>
 /* Home-screen apps cache this page hard. On every open, look at the newest published copy and reload if its build stamp differs. */
 (function () {
-  var B = "20261219084058";
+  var B = "20261219093250";
   try {
     fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.text(); })
@@ -264,6 +264,8 @@ window.addEventListener('load', () => {
 .cb-rg .cb-mini { font-size: 11px; width: 100%; }
 .cb-rg .cb-mini th, .cb-rg .cb-mini td { padding: 3px 5px; }
 .cb-rg .cb-mini td.cb-rg-n { white-space: nowrap; }
+.cb-rg .cb-mini tfoot td { font-weight: var(--cds-font-weight-medium); border-top: 1px solid var(--color-border-line); border-bottom: 0; background: var(--color-bg-subtle, transparent); }
+.cb-rg .cb-mini tfoot td:nth-child(2) { text-align: right; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
 .cb-rg { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: var(--cds-gap-lg); }
 @media (max-width: 760px) { .cb-rg { grid-template-columns: 1fr; } }
 .cb-rg .cb-mini td:nth-child(2) { white-space: normal; text-align: left; font-weight: 400; }
@@ -1004,17 +1006,27 @@ html, body { background: #080c14 !important; color-scheme: dark; }
       const th = mk('tr'); ['Date', 'Opponent', 'Score', 'Spread', 'Total'].forEach((x) => th.append(mk('th', '', x)));
       const thead = mk('thead'); thead.append(th); t.append(thead);
       const tb = mk('tbody');
-      let aw = 0, al = 0, ov = 0, un = 0;
+      let aw = 0, al = 0, ap = 0, ov = 0, un = 0;
       list.forEach(([d, opp, res, sc, sp, ats, tot, ou]) => {
         const tr = mk('tr'); tr.append(mk('td', '', d), mk('td', '', opp));
         const td = mk('td', ''); td.append(mk('span', res === 'W' ? 'cb-res-w' : 'cb-res-l', res), document.createTextNode(' ' + sc)); tr.append(td);
         const ac = mk('td', 'cb-rg-n'); if (sp) { ac.append(document.createTextNode(sp + ' '), mk('span', ats === 'W' ? 'cb-res-w' : ats === 'L' ? 'cb-res-l' : '', ats === 'W' ? '✓' : ats === 'L' ? '✗' : 'P')); } else ac.textContent = '–'; tr.append(ac);
         const oc = mk('td', 'cb-rg-n'); if (tot) { oc.append(document.createTextNode(tot + ' '), mk('b', '', ou === 'O' ? 'O' : ou === 'U' ? 'U' : 'P')); } else oc.textContent = '–'; tr.append(oc);
-        if (ats === 'W') aw++; else if (ats === 'L') al++;
+        if (ats === 'W') aw++; else if (ats === 'L') al++; else if (ats === 'P') ap++;
         if (ou === 'O') ov++; else if (ou === 'U') un++;
         tb.append(tr);
       });
-      t.append(tb); wrap.append(t); box.append(wrap);
+      t.append(tb);
+      // Totals row at the bottom of the table: the spread cover record (and over/under) for the games listed above it.
+      if (aw + al + ap + ov + un) {
+        const tf = mk('tfoot'), fr = mk('tr', 'cb-rg-foot'), lab = mk('td', '', 'Record in these ' + list.length + ' game' + (list.length === 1 ? '' : 's'));
+        lab.colSpan = 3;
+        const sc2 = mk('td', 'cb-rg-n'), oc2 = mk('td', 'cb-rg-n');
+        if (aw + al + ap) sc2.textContent = aw + '-' + al + (ap ? '-' + ap : '') + ' ATS' + (aw + al ? ' (' + Math.round(100 * aw / (aw + al)) + '%)' : ''); else sc2.textContent = '–';
+        if (ov + un) oc2.textContent = ov + 'O-' + un + 'U'; else oc2.textContent = '–';
+        fr.append(lab, sc2, oc2); tf.append(fr); t.append(tf);
+      }
+      wrap.append(t); box.append(wrap);
       if (aw + al + ov + un) box.append(mk('div', 'cb-note', 'In the ' + (all || n <= 5 ? n : 5) + ' game' + (n === 1 ? '' : 's') + ' shown: ' + aw + '-' + al + ' against the spread, ' + ov + ' over and ' + un + ' under.'));
       return box;
     };
