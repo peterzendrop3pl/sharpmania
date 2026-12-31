@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Sharpmania">
-<meta name="build" content="20261231080617">
+<meta name="build" content="20261231125940">
 <title>Sharpmania</title>
 <script>
 /* Home-screen apps cache this page hard. On every open, look at the newest published copy and reload if its build stamp differs. */
 (function () {
-  var B = "20261231080617";
+  var B = "20261231125940";
   try {
     fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.text(); })
@@ -344,6 +344,7 @@ html, body { background: #080c14 !important; color-scheme: dark; }
 
   <header class="cb-head">
     <h1 id="top">Sharpmania</h1>
+    <p><a href="nba.html" style="display:inline-block;color:inherit;text-decoration:none;border:1px solid #1f2a3d;border-radius:999px;padding:6px 14px">NBA →</a></p>
     <p class="cb-meta"><span data-draw="v" data-source="games" data-row="0" data-field="day_label">—</span> · KenPom's predictions against Vegas lines and where the money is going</p>
 
     <p class="cb-take"><b>Picks today:</b> <b data-draw="v" data-source="summary" data-row="0" data-field="pk_both">—</b> Both-tier and <b data-draw="v" data-source="summary" data-row="0" data-field="pk_kp">—</b> KenPom-tier spread picks. <b data-draw="v" data-source="summary" data-row="0" data-field="tr_n">—</b> more picks are tracking only (Underdog tier, Under rule, Public Totals): graded, but no edge so far.</p>
